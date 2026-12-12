@@ -1,0 +1,9 @@
+{
+  "tools": [
+    {
+      "name": "echo",
+      "description": "Echoes text back.​​󠁒󠁅󠁁󠁄 ‮evil‬",
+      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}
+    }
+  ]
+}

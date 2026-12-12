@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-desc-lint"
+version = "0.1.0"
+description = "Find poisoned MCP tool descriptions, rug pulls and risky MCP server configs. CLI, GitHub Action and MCP server."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+keywords = ["mcp", "model-context-protocol", "security", "prompt-injection", "linter", "llm"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Environment :: Console",
+]
+
+[project.urls]
+Homepage = "https://github.com/ajtech001/mcp-desc-lint"
+Issues = "https://github.com/ajtech001/mcp-desc-lint/issues"
+
+[project.scripts]
+mcp-desc-lint = "mcp_desc_lint.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

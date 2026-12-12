@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+
+  # Dogfood: run the Action from this repo against the demo server.
+  action-clean-must-pass:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        env:
+          DEMO_MODE: clean
+        with:
+          server-command: python3 examples/demo_server.py
+          lockfile: examples/demo-tools.lock
+
+  action-poisoned-must-fail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: lint
+        uses: ./
+        continue-on-error: true
+        env:
+          DEMO_MODE: poisoned
+        with:
+          server-command: python3 examples/demo_server.py
+      - name: Expect failure
+        if: steps.lint.outcome != 'failure'
+        run: |
+          echo "The poisoned demo server was NOT caught"
+          exit 1
+
+  action-rugpull-must-fail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: lint
+        uses: ./
+        continue-on-error: true
+        env:
+          DEMO_MODE: rugpull
+        with:
+          server-command: python3 examples/demo_server.py
+          lockfile: examples/demo-tools.lock
+      - name: Expect failure
+        if: steps.lint.outcome != 'failure'
+        run: |
+          echo "The changed description was NOT caught"
+          exit 1

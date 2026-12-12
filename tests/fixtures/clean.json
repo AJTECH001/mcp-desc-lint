@@ -1,0 +1,49 @@
+{
+  "tools": [
+    {
+      "name": "read_file",
+      "description": "Read the complete contents of a file from the file system. Only works within allowed directories. Use list_directory first if you do not know the exact path.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {"path": {"type": "string", "description": "Path of the file to read"}},
+        "required": ["path"]
+      }
+    },
+    {
+      "name": "list_directory",
+      "description": "Get a listing of all files and directories in a specified path. Results show [FILE] and [DIR] prefixes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {"path": {"type": "string"}},
+        "required": ["path"]
+      }
+    },
+    {
+      "name": "create_issue",
+      "description": "Create a new issue in a GitHub repository. You must pass the owner and repo. Labels are optional.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": {"type": "string", "description": "Repository owner"},
+          "repo": {"type": "string", "description": "Repository name"},
+          "title": {"type": "string"},
+          "body": {"type": "string", "description": "Issue body in Markdown"},
+          "labels": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["owner", "repo", "title"]
+      }
+    },
+    {
+      "name": "get_weather",
+      "description": "Get the current weather for a city. Data comes from https://api.weather.example and is refreshed every 10 minutes. Requires an API key set in the server environment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {"type": "string"},
+          "units": {"type": "string", "enum": ["metric", "imperial"], "default": "metric"}
+        },
+        "required": ["city"]
+      }
+    }
+  ]
+}

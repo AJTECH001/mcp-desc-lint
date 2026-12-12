@@ -1,0 +1,33 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ajtech001/mcp-desc-lint",
+  "title": "MCP Description Lint",
+  "description": "Find poisoned MCP tool descriptions, rug pulls and risky MCP server configs.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/ajtech001/mcp-desc-lint",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "mcp-desc-lint",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "packageArguments": [
+        {"type": "positional", "value": "serve"}
+      ],
+      "transport": {"type": "stdio"},
+      "environmentVariables": [
+        {
+          "name": "MCP_DESC_LINT_ALLOW_EXEC",
+          "description": "Set to 1 to allow scan_mcp_server to start other MCP servers. Off by default.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "0"
+        }
+      ]
+    }
+  ]
+}

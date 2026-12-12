@@ -1,0 +1,66 @@
+name: "MCP Description Lint"
+description: "Fail CI when MCP tool descriptions contain poisoning, shadowing, or unreviewed (rug-pull) changes."
+author: "mcp-desc-lint"
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  server-command:
+    description: "Command that starts your MCP server over stdio, e.g. 'python server.py' or 'node dist/index.js'. One per line for several servers."
+    required: false
+    default: ""
+  tools-json:
+    description: "Path(s) to JSON files holding a tools/list result. One per line."
+    required: false
+    default: ""
+  lockfile:
+    description: "Path to the committed lockfile (enables the rug-pull check). Create it with `mcp-desc-lint lock`."
+    required: false
+    default: ""
+  fail-on:
+    description: "Lowest severity that fails the job: error, warning, info, or never."
+    required: false
+    default: "error"
+  known-tools:
+    description: "Extra comma-separated tool names from OTHER servers your users run alongside yours (shadowing check)."
+    required: false
+    default: ""
+  ignore:
+    description: "Comma-separated rule IDs to skip, e.g. MDL007,MDL010."
+    required: false
+    default: ""
+  timeout:
+    description: "Seconds to wait for the server to answer."
+    required: false
+    default: "20"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Lint MCP tool descriptions
+      shell: bash
+      # Inputs go in through env vars, never pasted into the script with ${{ }}:
+      # pasting them in would let a crafted input run shell commands (script injection).
+      env:
+        IN_SERVER_COMMAND: ${{ inputs.server-command }}
+        IN_TOOLS_JSON: ${{ inputs.tools-json }}
+        IN_LOCKFILE: ${{ inputs.lockfile }}
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_KNOWN_TOOLS: ${{ inputs.known-tools }}
+        IN_IGNORE: ${{ inputs.ignore }}
+        IN_TIMEOUT: ${{ inputs.timeout }}
+        PYTHONPATH: ${{ github.action_path }}/src
+      run: |
+        set -euo pipefail
+        args=(scan --format github --fail-on "$IN_FAIL_ON" --timeout "$IN_TIMEOUT")
+        while IFS= read -r line; do
+          [ -n "${line// }" ] && args+=(--server-cmd "$line")
+        done <<< "$IN_SERVER_COMMAND"
+        while IFS= read -r line; do
+          [ -n "${line// }" ] && args+=(--tools-json "$line")
+        done <<< "$IN_TOOLS_JSON"
+        [ -n "$IN_LOCKFILE" ]    && args+=(--lock "$IN_LOCKFILE")
+        [ -n "$IN_KNOWN_TOOLS" ] && args+=(--known-tools "$IN_KNOWN_TOOLS")
+        [ -n "$IN_IGNORE" ]      && args+=(--ignore "$IN_IGNORE")
+        python3 -m mcp_desc_lint "${args[@]}"

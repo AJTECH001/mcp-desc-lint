@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "tools": {
+    "add": {
+      "hash": "sha256:8d8268f0cd84553534a94ae81a6f8a35af8eed2fec1172c5ea96b72397de6781",
+      "description": "Adds two numbers and returns the sum.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "number"
+          },
+          "b": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ]
+      }
+    }
+  }
+}
