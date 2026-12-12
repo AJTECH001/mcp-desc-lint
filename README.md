@@ -23,7 +23,7 @@ every string the model will read.
     Optional parameter 'sidenote' is filled by hidden instructions: likely exfiltration channel.
 ```
 
-No dependencies: only the Python standard library (3.9+). Three ways to use it:
+No dependencies: only the Python standard library (3.10+). Three ways to use it:
 
 | | For | How |
 |---|---|---|
