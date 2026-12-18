@@ -3,7 +3,7 @@
   "name": "io.github.ajtech001/mcp-desc-lint",
   "title": "MCP Description Lint",
   "description": "Find poisoned MCP tool descriptions, rug pulls and risky MCP server configs.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "repository": {
     "url": "https://github.com/ajtech001/mcp-desc-lint",
     "source": "github"
@@ -13,7 +13,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "mcp-desc-lint",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "runtimeHint": "uvx",
       "packageArguments": [
         {"type": "positional", "value": "serve"}

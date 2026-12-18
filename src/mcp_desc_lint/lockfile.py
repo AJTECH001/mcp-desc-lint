@@ -93,8 +93,14 @@ def compare_lock_data(tools: list[dict], lock: dict, profile: str | None = None)
     out: list[Finding] = []
     for name, tool in live.items():
         if name not in locked:
-            out.append(Finding("MDL101", "warning", name, "lockfile",
-                               f"New tool is not in the lockfile{_in(profile)}. Review it, then re-run {relock}."))
+            if profile:
+                # inside a role/tenant view, a tool that view never had is a privilege change, not just "new"
+                out.append(Finding("MDL101", "error", name, "lockfile",
+                                   f"Tool is not approved for profile '{profile}': this view gained a tool it "
+                                   f"did not have (possible privilege escalation). Review it, then re-run {relock}."))
+            else:
+                out.append(Finding("MDL101", "warning", name, "lockfile",
+                                   f"New tool is not in the lockfile. Review it, then re-run {relock}."))
         elif locked[name].get("hash") != tool_hash(tool):
             changed = [k for k in ("title", "description", "inputSchema", "annotations")
                        if locked[name].get(k) != tool.get(k)]

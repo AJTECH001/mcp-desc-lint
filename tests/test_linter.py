@@ -92,7 +92,7 @@ class TestLockfile(unittest.TestCase):
             got = {f.rule_id: f for f in compare_lock(changed, lock)}
             self.assertEqual(got["MDL100"].severity, "error")
             self.assertIn("description", got["MDL100"].message)
-            self.assertIn("MDL101", got)
+            self.assertEqual(got["MDL101"].severity, "warning")  # no profile: unchanged behaviour
             self.assertIn("MDL102", got)
 
     def test_profiles_role_filtered_views(self):
@@ -121,14 +121,28 @@ class TestLockfile(unittest.TestCase):
             self.assertIn("viewer", got["MDL100"].message)
 
             # a viewer suddenly seeing an admin-only tool is flagged
-            got = {f.rule_id for f in compare_lock(viewer + [admin[1]], lock, "viewer")}
-            self.assertIn("MDL101", got)
+            got = {f.rule_id: f for f in compare_lock(viewer + [admin[1]], lock, "viewer")}
+            self.assertEqual(got["MDL101"].severity, "error")   # privilege change inside a role fails CI
+            self.assertIn("escalation", got["MDL101"].message)
 
             # unknown profile / missing --profile are clear errors, not silent passes
             with self.assertRaises(ValueError):
                 compare_lock(viewer, lock, "guest")
             with self.assertRaises(ValueError):
                 compare_lock(viewer, lock)
+
+    def test_missing_lockfile_message(self):
+        import contextlib, io
+        from mcp_desc_lint.cli import main
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = main(["scan", "--tools-json", str(FIX / "clean.json"), "--lock", "/nonexistent/x.lock",
+                       "--profile", "viewer"])
+        self.assertEqual(rc, 2)
+        self.assertIn("lockfile not found", err.getvalue())
+        self.assertIn("lock", err.getvalue())
+        self.assertIn("--profile viewer", err.getvalue())
+        self.assertNotIn("Errno", err.getvalue())
 
     def test_v1_lockfile_still_works(self):
         tools = load_tools_file(FIX / "clean.json")

@@ -123,6 +123,12 @@ def main(argv=None) -> int:
         try:
             ignore = {i.upper() for i in _csv(args.ignore)}
             findings += [f for f in compare_lock(tools, args.lock, args.profile) if f.rule_id not in ignore]
+        except FileNotFoundError:
+            prof = f" --profile {args.profile}" if args.profile else ""
+            print(f"mcp-desc-lint: lockfile not found: {args.lock}\n"
+                  f"  Create it first: mcp-desc-lint lock <same --server-cmd/--tools-json>{prof} -o {args.lock}",
+                  file=sys.stderr)
+            return 2
         except (OSError, ValueError) as e:
             print(f"mcp-desc-lint: cannot read lockfile: {e}", file=sys.stderr)
             return 2

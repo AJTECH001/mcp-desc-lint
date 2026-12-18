@@ -36,7 +36,7 @@ No dependencies: only the Python standard library (3.10+). Three ways to use it:
 Add it to Claude Code:
 
 ```bash
-claude mcp add mcp-desc-lint -- uvx mcp-desc-lint@0.2.0 serve
+claude mcp add mcp-desc-lint -- uvx mcp-desc-lint@0.2.1 serve
 ```
 
 Or to Claude Desktop / Cursor (`mcpServers` in the client's config):
@@ -44,7 +44,7 @@ Or to Claude Desktop / Cursor (`mcpServers` in the client's config):
 ```json
 {
   "mcpServers": {
-    "mcp-desc-lint": { "command": "uvx", "args": ["mcp-desc-lint@0.2.0", "serve"] }
+    "mcp-desc-lint": { "command": "uvx", "args": ["mcp-desc-lint@0.2.1", "serve"] }
   }
 }
 ```
@@ -152,7 +152,7 @@ server crashed, timeout).
 | MDL009 | warning | Long base64 / hex blobs | Hidden payloads |
 | MDL010 | info | Description over 1000 chars | Hiding space |
 | MDL100 | error | Tool definition changed since the lockfile | Rug pull |
-| MDL101 | warning | New tool not in the lockfile | Rug pull |
+| MDL101 | warning (error with `--profile`) | New tool not in the lockfile | Rug pull / privilege change |
 | MDL102 | info | Tool removed since the lockfile | — |
 
 Parameter descriptions, titles, defaults and enum values are scanned too, not only the top-level description.
@@ -179,7 +179,7 @@ mcp-desc-lint scan --server-cmd "python server.py" --lock mcp-tools.lock --profi
 ```
 
 A tool may differ **between** profiles, but any change **within** a profile fails (MDL100), and a
-viewer suddenly seeing an admin-only tool is flagged as new (MDL101). A missing or unknown profile is
+viewer suddenly seeing an admin-only tool fails as an error (MDL101), since inside a role that's a privilege change, not just a new tool. A missing or unknown profile is
 an error, not a silent pass. Old lockfiles without profiles keep working.
 
 ## How it works
