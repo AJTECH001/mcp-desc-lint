@@ -63,6 +63,8 @@ TOOLS = [
             "properties": {
                 "tools_json": {"type": "string", "description": "Current tools/list JSON"},
                 "lock_json": {"type": "string", "description": "Lockfile JSON content"},
+                "profile": {"type": "string",
+                            "description": "Optional named view in the lockfile, e.g. a user role or tenant"},
             },
             "required": ["tools_json", "lock_json"],
         },
@@ -162,7 +164,10 @@ def call_tool(name: str, args: dict) -> tuple[str, bool]:
             lock = json.loads(args["lock_json"])
         except json.JSONDecodeError as e:
             return f"lock_json is not valid JSON: {e}", True
-        f = compare_lock_data(tools, lock)
+        try:
+            f = compare_lock_data(tools, lock, args.get("profile") or None)
+        except ValueError as e:
+            return str(e), True
         return format_findings(f, len(tools), title="Change check"), False
 
     if name == "audit_mcp_config":

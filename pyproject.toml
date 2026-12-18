@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-desc-lint"
-version = "0.1.0"
+version = "0.2.0"
 description = "Find poisoned MCP tool descriptions, rug pulls and risky MCP server configs. CLI, GitHub Action and MCP server."
 readme = "README.md"
 requires-python = ">=3.10"

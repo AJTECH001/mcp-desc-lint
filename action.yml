@@ -18,6 +18,10 @@ inputs:
     description: "Path to the committed lockfile (enables the rug-pull check). Create it with `mcp-desc-lint lock`."
     required: false
     default: ""
+  profile:
+    description: "Named view in the lockfile to compare against, for servers whose tools differ by user role or tenant. Create it with `mcp-desc-lint lock --profile NAME`."
+    required: false
+    default: ""
   fail-on:
     description: "Lowest severity that fails the job: error, warning, info, or never."
     required: false
@@ -46,6 +50,7 @@ runs:
         IN_SERVER_COMMAND: ${{ inputs.server-command }}
         IN_TOOLS_JSON: ${{ inputs.tools-json }}
         IN_LOCKFILE: ${{ inputs.lockfile }}
+        IN_PROFILE: ${{ inputs.profile }}
         IN_FAIL_ON: ${{ inputs.fail-on }}
         IN_KNOWN_TOOLS: ${{ inputs.known-tools }}
         IN_IGNORE: ${{ inputs.ignore }}
@@ -61,6 +66,7 @@ runs:
           [ -n "${line// }" ] && args+=(--tools-json "$line")
         done <<< "$IN_TOOLS_JSON"
         [ -n "$IN_LOCKFILE" ]    && args+=(--lock "$IN_LOCKFILE")
+        [ -n "$IN_PROFILE" ]     && args+=(--profile "$IN_PROFILE")
         [ -n "$IN_KNOWN_TOOLS" ] && args+=(--known-tools "$IN_KNOWN_TOOLS")
         [ -n "$IN_IGNORE" ]      && args+=(--ignore "$IN_IGNORE")
         python3 -m mcp_desc_lint "${args[@]}"

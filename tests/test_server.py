@@ -81,6 +81,14 @@ class TestServer(unittest.TestCase):
         r = self.s.call("check_tool_changes", tools_json=json.dumps(tools), lock_json=json.dumps(lock))
         self.assertIn("MDL100", r["content"][0]["text"])
 
+    def test_change_check_profile(self):
+        tools = [{"name": "add", "description": "Adds.", "inputSchema": {}}]
+        lock = {"version": 2, "tools": {}, "profiles": {"viewer": {"tools": {}}}}
+        r = self.s.call("check_tool_changes", tools_json=json.dumps(tools), lock_json=json.dumps(lock), profile="viewer")
+        self.assertIn("MDL101", r["content"][0]["text"])
+        r = self.s.call("check_tool_changes", tools_json=json.dumps(tools), lock_json=json.dumps(lock), profile="admin")
+        self.assertTrue(r["isError"])
+
     def test_config_audit_tool(self):
         r = self.s.call("audit_mcp_config", paths=[str(FIX / "risky_config.json")])
         text = r["content"][0]["text"]

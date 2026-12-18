@@ -36,7 +36,7 @@ No dependencies: only the Python standard library (3.10+). Three ways to use it:
 Add it to Claude Code:
 
 ```bash
-claude mcp add mcp-desc-lint -- uvx mcp-desc-lint@0.1.0 serve
+claude mcp add mcp-desc-lint -- uvx mcp-desc-lint@0.2.0 serve
 ```
 
 Or to Claude Desktop / Cursor (`mcpServers` in the client's config):
@@ -44,7 +44,7 @@ Or to Claude Desktop / Cursor (`mcpServers` in the client's config):
 ```json
 {
   "mcpServers": {
-    "mcp-desc-lint": { "command": "uvx", "args": ["mcp-desc-lint@0.1.0", "serve"] }
+    "mcp-desc-lint": { "command": "uvx", "args": ["mcp-desc-lint@0.2.0", "serve"] }
   }
 }
 ```
@@ -117,6 +117,7 @@ jobs:
 | `server-command` | Starts your server over stdio. One per line for several servers. |
 | `tools-json` | Or: JSON file(s) holding a `tools/list` result. |
 | `lockfile` | Committed lockfile. Any changed tool definition fails the job. |
+| `profile` | Named view in the lockfile, for tools that differ by user role or tenant. |
 | `fail-on` | Lowest severity that fails the job (default `error`). |
 | `known-tools` | Extra tool names from other servers your users run (shadowing check). |
 | `ignore` | Rule IDs to skip, e.g. `MDL007,MDL010`. |
@@ -163,6 +164,23 @@ A rug pull is a tool that is clean when people review it and changes later. `mcp
 every tool's full definition plus a hash to `mcp-tools.lock`. Commit it. In CI, any difference fails the
 job until someone re-runs `lock` and commits the result. The changed description then shows up as a
 readable diff in the pull request, so a human has to look at it.
+
+### Servers whose tools differ by role or tenant
+
+Some servers return a different `tools/list` depending on who is asking: an admin sees `delete_user`, a
+viewer doesn't, and a shared tool may even be worded differently per role. Lock each view as a named
+**profile** in the same file:
+
+```bash
+mcp-desc-lint lock --tools-json admin-tools.json  --profile admin  -o mcp-tools.lock
+mcp-desc-lint lock --tools-json viewer-tools.json --profile viewer -o mcp-tools.lock   # admin is kept
+
+mcp-desc-lint scan --server-cmd "python server.py" --lock mcp-tools.lock --profile viewer
+```
+
+A tool may differ **between** profiles, but any change **within** a profile fails (MDL100), and a
+viewer suddenly seeing an admin-only tool is flagged as new (MDL101). A missing or unknown profile is
+an error, not a silent pass. Old lockfiles without profiles keep working.
 
 ## How it works
 

@@ -3,6 +3,7 @@
   mcp-desc-lint scan  --server-cmd "python server.py"  [--lock mcp-tools.lock]
   mcp-desc-lint scan  --tools-json tools.json
   mcp-desc-lint lock  --server-cmd "python server.py"  --output mcp-tools.lock
+  mcp-desc-lint lock  --tools-json viewer.json --profile viewer   (role/tenant-specific views)
   mcp-desc-lint audit-config [PATH ...]
   mcp-desc-lint serve                      (run as an MCP server over stdio)
   mcp-desc-lint rules
@@ -54,6 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("scan", help="lint the tool list")
     _add_source_args(s)
     s.add_argument("--lock", help="lockfile to compare against (rug-pull check)")
+    s.add_argument("--profile", help="compare against this named view in the lockfile (e.g. a user role or tenant)")
     s.add_argument("--known-tools", help="extra comma-separated tool names from other servers (shadowing check)")
     s.add_argument("--ignore", help="comma-separated rule IDs to skip, e.g. MDL007,MDL010")
     s.add_argument("--fail-on", choices=["error", "warning", "info", "never"], default="error",
@@ -64,6 +66,8 @@ def build_parser() -> argparse.ArgumentParser:
     l = sub.add_parser("lock", help="write a lockfile pinning every tool definition")
     _add_source_args(l)
     l.add_argument("--output", "-o", default="mcp-tools.lock")
+    l.add_argument("--profile", help="lock this tool list as a named view (e.g. a role or tenant); "
+                                     "other profiles already in the file are kept")
 
     a = sub.add_parser("audit-config", help="audit the MCP servers configured on this machine")
     a.add_argument("paths", nargs="*", help="config files (default: Claude, Cursor, VS Code, Windsurf locations)")
@@ -108,8 +112,9 @@ def main(argv=None) -> int:
         return 2
 
     if args.cmd == "lock":
-        write_lock(tools, args.output)
-        print(f"Locked {len(tools)} tool(s) to {args.output}")
+        write_lock(tools, args.output, args.profile)
+        where = f" as profile '{args.profile}'" if args.profile else ""
+        print(f"Locked {len(tools)} tool(s) to {args.output}{where}")
         return 0
 
     findings = lint_tools(tools, known_tools=_csv(args.known_tools), ignore=_csv(args.ignore),
@@ -117,7 +122,7 @@ def main(argv=None) -> int:
     if args.lock:
         try:
             ignore = {i.upper() for i in _csv(args.ignore)}
-            findings += [f for f in compare_lock(tools, args.lock) if f.rule_id not in ignore]
+            findings += [f for f in compare_lock(tools, args.lock, args.profile) if f.rule_id not in ignore]
         except (OSError, ValueError) as e:
             print(f"mcp-desc-lint: cannot read lockfile: {e}", file=sys.stderr)
             return 2
